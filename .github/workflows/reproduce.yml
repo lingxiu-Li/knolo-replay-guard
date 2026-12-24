@@ -1,0 +1,34 @@
+name: Reproduce Replay Guard
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run deterministic replay tests
+        run: node --test replay.test.mjs review/scenarios.test.mjs
+      - name: Check single-file review is reproducible
+        run: node review/build.mjs --check
+      - name: Recheck original six receipts
+        run: python verify_saved.py
+      - name: Rebuild and make fresh MCP queries
+        run: python verify_pack.py rebuilt-proof
