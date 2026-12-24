@@ -1,0 +1,1 @@
+{"name":"replay-guard-demo","version":"0.1.0","private":true,"type":"module","dependencies":{"@knolo/box":"0.1.2","@knolo/cli":"6.2.11","@knolo/mcp":"0.2.4"},"license":"Apache-2.0"}
