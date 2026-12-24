@@ -5,8 +5,18 @@ import json, os, pathlib, subprocess, tempfile, sys, shutil, hashlib
 root=pathlib.Path(__file__).resolve().parent
 output=pathlib.Path(sys.argv[1]).resolve() if len(sys.argv)>1 else pathlib.Path(tempfile.mkdtemp(prefix="replay-proof-"))
 output.mkdir(parents=True,exist_ok=True)
+def command(tool,*args):
+ # Run the package's actual JS entry point; do not depend on POSIX .bin shims
+ # or Windows .cmd shell quoting rules. npm ci installs these pinned packages.
+ packages={"knolo-box":"box","knolo-mcp":"mcp","knolo":"cli"}
+ package=root/"node_modules"/"@knolo"/packages[tool]
+ metadata=json.loads((package/"package.json").read_text(encoding="utf-8"))
+ entry=(package/metadata["bin"][tool]).resolve()
+ if not entry.is_file() or package.resolve() not in entry.parents:
+  raise RuntimeError("Invalid package binary: "+tool)
+ return [shutil.which("node") or "node",str(entry),*map(str,args)]
 def run(tool,*args,env=None):
- return subprocess.run([str(root/"node_modules"/".bin"/tool),*map(str,args)],check=True,capture_output=True,text=True,env=env).stdout
+ return subprocess.run(command(tool,*args),check=True,capture_output=True,text=True,encoding="utf-8",env=env).stdout
 queries=[("identity",'"delivery receipt"'),("ordering",'"sequence gaps"'),("collision",'"conflicting event"'),("replay",'"replay the prefix"'),("hold",'"separate confirmed state"'),("scope",'"scope of evidence"')]
 with tempfile.TemporaryDirectory(prefix="replay-home-") as t:
  home=pathlib.Path(t); managed=home/"managed"; managed.mkdir()
@@ -19,10 +29,10 @@ with tempfile.TemporaryDirectory(prefix="replay-home-") as t:
  # Use a fresh copied image, with a consumer mount that has no publisher sources.
  img=output/"skills.v5"; shutil.copyfile(export/"skills.v5",img)
  pin=report["images"][0]; assert hashlib.sha256(img.read_bytes()).hexdigest()==pin["sha256"]
- cfg=json.loads((home/".knolo/box/knolo-mcp-shared.json").read_text())
+ cfg=json.loads((home/".knolo/box/knolo-mcp-shared.json").read_text(encoding="utf-8"))
  cfg["mounts"][0]["path"]=str(img); cfg["mounts"][0].pop("sourceRoots",None)
- cfg["auditDir"]=str(home/"consumer-audit"); config=home/"mount.json";config.write_text(json.dumps(cfg))
- p=subprocess.Popen([str(root/"node_modules/.bin/knolo-mcp"),"--config",str(config)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=env)
+ cfg["auditDir"]=str(home/"consumer-audit"); config=home/"mount.json";config.write_text(json.dumps(cfg),encoding="utf-8")
+ p=subprocess.Popen(command("knolo-mcp","--config",config),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding="utf-8",env=env)
  number=0
  def call(method,params,notify=False):
   global number
@@ -60,8 +70,8 @@ with tempfile.TemporaryDirectory(prefix="replay-home-") as t:
  finally:p.terminate();p.wait()
  # Deliberately corrupt a copy; never mutate the valid submitted image.
  bad=home/"damaged.v5"; raw=bytearray(img.read_bytes());raw[-1]^=1;bad.write_bytes(raw)
- reject=subprocess.run([str(root/"node_modules/.bin/knolo"),"receipt","verify",str(output/"identity.receipt.json"),"--pack",str(bad)],capture_output=True,text=True,env=env)
+ reject=subprocess.run(command("knolo","receipt","verify",output/"identity.receipt.json","--pack",bad),capture_output=True,text=True,encoding="utf-8",env=env)
  assert reject.returncode!=0,"damaged image must be rejected"
- (output/"pin.json").write_text(json.dumps({k:pin[k] for k in ("sha256","stateRoot","bytes","chunks")},indent=2)+"\n")
- (output/"verification.json").write_text(json.dumps({"positiveQueries":len(results),"negativeQueryPassed":True,"damagedCopyRejected":True,"findings":[],"results":results},indent=2)+"\n")
+ (output/"pin.json").write_text(json.dumps({k:pin[k] for k in ("sha256","stateRoot","bytes","chunks")},indent=2)+"\n",encoding="utf-8")
+ (output/"verification.json").write_text(json.dumps({"positiveQueries":len(results),"negativeQueryPassed":True,"damagedCopyRejected":True,"findings":[],"results":results},indent=2)+"\n",encoding="utf-8")
  print(json.dumps({"verified":len(results),"negativeQueryPassed":True,"damagedCopyRejected":True,"pin":pin["sha256"]}))

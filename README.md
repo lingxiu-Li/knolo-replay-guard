@@ -2,13 +2,21 @@
 
 A fictional parcel system sees the same request three times, a later version before a missing one, and a cancelled shipment suddenly reported delivered. Counting requests or trusting the last received state produces a plausible but wrong answer. Replay Guard gives a local agent six retrievable rules and a deterministic calculator that distinguishes READY / PENDING / HOLD. It never calls an external service or performs dispatch.
 
+## 30-second reviewer lab
+
+Download [review.html](review.html) and open it in a modern browser, without installing anything. The initial scenario deliberately presents v3 before v2. Compare the last arrival with the confirmed prefix, then click **Next event** to recover the valid sequence. Try a late duplicate, cross-entity event ID collision and an invalid terminal transition. Reset and Run all are real actions on the same `replay.mjs` logic, not scripted answers. The embedded exact Knowledge Image has a browser SHA-256 check; that check is intentionally distinct from CLI receipt replay.
+
+`node review/build.mjs --check` confirms the generated single HTML file exactly matches the source engine, preset data, template and original pinned proof. All content is local and synthetic. No network, no login, no dispatch.
+
 ## Reproduce
 
-Requirements: Node 22+ and Python 3.9+ on Linux (tested). macOS and Windows are untested; the verification runner uses POSIX-style npm binary paths and has been run on Linux only. Dependencies are pinned to the versions named in Knolo challenge #294. Install once, with no lifecycle scripts:
+Requirements: Node 22+ and Python 3.9+. Linux has been tested. The verification runner uses the installed packages’ JavaScript entrypoints instead of platform-specific shell shims. See the [reproduction workflow](.github/workflows/reproduce.yml) and actual [Actions results](https://github.com/lingxiu-Li/knolo-replay-guard/actions) for Windows and macOS status; configuring a matrix is not evidence of passing it. Dependencies are pinned to the versions named in Knolo challenge #294. Install once, with no lifecycle scripts:
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-node --test replay.test.mjs
+node --test replay.test.mjs review/scenarios.test.mjs
+node review/build.mjs --check
+python verify_saved.py
 node cli.mjs examples/arrival.json
 python verify_pack.py rebuilt-proof
 ```
