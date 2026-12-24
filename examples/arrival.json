@@ -1,0 +1,13 @@
+[
+ {"producer":"demo","eventId":"a3","entity":"missing","version":3,"state":"DELIVERED"},
+ {"producer":"demo","eventId":"a1","entity":"missing","version":1,"state":"PACKED"},
+ {"producer":"demo","eventId":"a1","entity":"missing","version":1,"state":"PACKED"},
+ {"producer":"demo","eventId":"b1","entity":"normal","version":1,"state":"PACKED"},
+ {"producer":"demo","eventId":"b3","entity":"normal","version":3,"state":"DELIVERED"},
+ {"producer":"demo","eventId":"b2","entity":"normal","version":2,"state":"IN_TRANSIT"},
+ {"producer":"demo","eventId":"c1","entity":"terminal","version":1,"state":"PACKED"},
+ {"producer":"demo","eventId":"c2","entity":"terminal","version":2,"state":"CANCELLED"},
+ {"producer":"demo","eventId":"c3","entity":"terminal","version":3,"state":"DELIVERED"},
+ {"producer":"demo","eventId":"d1","entity":"conflict-left","version":1,"state":"PACKED"},
+ {"producer":"demo","eventId":"d1","entity":"conflict-right","version":1,"state":"PACKED"}
+]
