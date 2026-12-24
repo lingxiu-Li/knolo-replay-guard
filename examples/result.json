@@ -1,0 +1,42 @@
+[
+  {
+    "producer": "demo",
+    "entity": "conflict-left",
+    "status": "HOLD",
+    "confirmedVersion": 0,
+    "state": null,
+    "reason": "EVENT_ID_COLLISION"
+  },
+  {
+    "producer": "demo",
+    "entity": "conflict-right",
+    "status": "HOLD",
+    "confirmedVersion": 0,
+    "state": null,
+    "reason": "EVENT_ID_COLLISION"
+  },
+  {
+    "producer": "demo",
+    "entity": "missing",
+    "status": "PENDING",
+    "confirmedVersion": 1,
+    "state": "PACKED",
+    "reason": "MISSING_VERSION_2"
+  },
+  {
+    "producer": "demo",
+    "entity": "normal",
+    "status": "READY",
+    "confirmedVersion": 3,
+    "state": "DELIVERED",
+    "reason": null
+  },
+  {
+    "producer": "demo",
+    "entity": "terminal",
+    "status": "HOLD",
+    "confirmedVersion": 2,
+    "state": "CANCELLED",
+    "reason": "INVALID_TRANSITION_3"
+  }
+]
