@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {replay} from '../replay.mjs';
+import {scenarios} from './scenarios.mjs';
+const [gap,late,collision,terminal]=scenarios;
+test('review gap repaired by the late v2 event',()=>{const before=replay(gap.events.slice(0,gap.initial))[0],after=replay(gap.events)[0];assert.deepEqual([before.status,before.state,before.confirmedVersion],['PENDING','PACKED',1]);assert.deepEqual([after.status,after.state,after.confirmedVersion],['READY','DELIVERED',3])});
+test('review duplicate after completion cannot revert state',()=>{assert.equal(late.events.at(-1).state,'PACKED');const after=replay(late.events)[0];assert.deepEqual([after.status,after.state,after.confirmedVersion],['READY','DELIVERED',3])});
+test('review ID conflict holds both distinct affected entities',()=>{const result=replay(collision.events.slice(0,collision.initial));assert.equal(result.length,2);assert(result.every(x=>x.status==='HOLD'&&x.state===null&&x.reason==='EVENT_ID_COLLISION'))});
+test('review terminal contradiction retains cancelled',()=>{const after=replay(terminal.events)[0];assert.deepEqual([after.status,after.state,after.confirmedVersion],['HOLD','CANCELLED',2])});
+test('all presets reset to no inferred parcel state',()=>{assert.deepEqual(replay([]),[]);assert(scenarios.every(x=>x.initial<=x.events.length))});
